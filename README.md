@@ -30,7 +30,7 @@ Visit the [documentation](https://memory.svelte.page/) for detailed API referenc
 - **Weighted Eviction** - Bound aggregate user-defined cost, including serialized bytes
 - **Wildcard Deletion** - Delete entries by prefix or wildcard patterns
 - **Full TypeScript Support** - Complete type definitions included
-- **Method Decorator** - `@cached` decorator for automatic memoization
+- **Method Decorator** - `@cached` memoization with per-instance caches and `cacheOf` invalidation
 - **Null/Undefined Support** - Properly caches falsy values
 - **Cache Statistics** - Track hits, misses, evictions, and expirations
 - **Introspection** - Query cache size, keys, values, and entries
@@ -163,6 +163,44 @@ class AnalyticsService {
 
 > When both `keyGenerator` and `hashKeys` are set, `keyGenerator` takes precedence.
 
+#### Invalidation
+
+```typescript
+import { cached, cacheOf } from '@humanspeak/memory-cache'
+
+class UserService {
+    @cached<User>({ ttl: 60_000 })
+    async getUser(id: string): Promise<User> {
+        return await database.findUser(id)
+    }
+
+    async updateUser(id: string, patch: Partial<User>): Promise<void> {
+        await database.updateUser(id, patch)
+        cacheOf(this, this.getUser).delete(id)
+    }
+
+    async deleteUser(id: string): Promise<void> {
+        await database.deleteUser(id)
+        cacheOf(this, this.getUser).delete(id)
+    }
+}
+```
+
+`cacheOf(instance, instance.method)` returns a handle for that method's cache on that instance, with `delete`, `has`, `clear`, and `key` methods that take the method's own arguments.
+
+#### Cache Scope
+
+By default, each instance has its own cache for every `@cached` method, created on first use and released when the instance is garbage-collected. Capacity limits such as `maxSize` apply to each instance's cache separately. Set `scope: 'class'` to share one cache across all instances:
+
+```typescript
+class CurrencyService {
+    @cached<number>({ scope: 'class', ttl: 60_000 })
+    async getRate(from: string, to: string): Promise<number> {
+        return await ratesApi.lookup(from, to)
+    }
+}
+```
+
 ### Async Fetch with getOrSet
 
 ```typescript
@@ -225,6 +263,27 @@ A method decorator for automatic result caching.
 @cached<ReturnType>({ ttl: 60000, maxSize: 100 })
 methodName(args): ReturnType { ... }
 ```
+
+All `MemoryCache` constructor options are also accepted, plus:
+
+| Option         | Type                      | Default         | Description                                                                          |
+| -------------- | ------------------------- | --------------- | ------------------------------------------------------------------------------------ |
+| `keyGenerator` | `(args: any[]) => string` | —               | Custom function to generate cache keys from method arguments                         |
+| `hashKeys`     | `boolean`                 | `false`         | Use FNV-1a hashing on serialized arguments for shorter, fixed-length keys            |
+| `scope`        | `'instance' \| 'class'`   | `'instance'`    | `'instance'` keeps one cache per instance. `'class'` shares one cache (v1 behaviour) |
+| `name`         | `string`                  | the method name | The name `cacheOf(instance, name)` looks the method up by                            |
+
+### `cacheOf(instance, method)`
+
+Returns a handle for a `@cached` method's cache on one instance. Pass the method itself for typed arguments, or its name (`cacheOf<T>(instance, 'name')`) for an untyped lookup.
+
+| Member            | Description                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `delete(...args)` | Removes the cached result for those arguments and discards any in-flight call for them. Returns `true` if either existed. |
+| `has(...args)`    | `true` if a live cached result exists for those arguments                                                                 |
+| `clear()`         | Removes every cached result of that method for that instance                                                              |
+| `key(...args)`    | The cache key string used for those arguments                                                                             |
+| `cache`           | The underlying `MemoryCache`, for statistics, iteration, or prefix deletion                                               |
 
 ## Configuration Examples
 
@@ -342,6 +401,14 @@ const cache = new MemoryCache<string>({
 | `onDelete` | Entry explicitly deleted                          | `{ key, value, source }`                    |
 
 Hooks are synchronous and errors are silently caught to prevent cache corruption.
+
+## Migrating from v1
+
+- **Who is affected**: code that creates more than one instance of a class with `@cached` methods and relied on a result cached by one instance being returned to another, typically a service constructed per request. A single long-lived instance behaves exactly as before.
+- **Keeping v1 behaviour**: add `scope: 'class'` to a method's `@cached` options.
+- **Capacity is per instance**: `maxSize: 100` means 100 entries per instance, not 100 in total.
+
+See the [migration guide](https://memory.svelte.page/docs/migrating-to-v2) for details.
 
 ## Documentation
 

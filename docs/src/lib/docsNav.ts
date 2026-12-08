@@ -7,6 +7,7 @@ import Cloud from '@lucide/svelte/icons/cloud'
 import Code from '@lucide/svelte/icons/code'
 import Database from '@lucide/svelte/icons/database'
 import Gauge from '@lucide/svelte/icons/gauge'
+import Milestone from '@lucide/svelte/icons/milestone'
 import Package from '@lucide/svelte/icons/package'
 import RefreshCw from '@lucide/svelte/icons/refresh-cw'
 import Rocket from '@lucide/svelte/icons/rocket'
@@ -23,7 +24,8 @@ export const docsSections: NavSection[] = [
                 title: 'Getting Started',
                 href: '/docs/getting-started',
                 icon: Rocket
-            }
+            },
+            { title: 'Migrating to v2', href: '/docs/migrating-to-v2', icon: Milestone }
         ]
     },
     {

@@ -115,4 +115,5 @@ class FeatureFlagService {
 
 - Use `@cached` for service methods that naturally derive a result from their arguments.
 - Use `getOrSet()` when the cache key is already explicit or shared outside a class method.
-- Avoid caching write operations or methods whose result depends on hidden mutable instance state.
+- Each instance has its own cache, so results that depend on constructor state are safe to cache.
+- When a write changes what a cached method would return, invalidate it with `cacheOf` rather than caching the write operation.

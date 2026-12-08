@@ -53,6 +53,33 @@ const user = await repo.findById('user-123')
 const cachedUser = await repo.findById('user-123')
 ```
 
+## Invalidating After Writes
+
+Write methods can remove the cached results they make stale with `cacheOf`:
+
+```typescript
+import { cached, cacheOf } from '@humanspeak/memory-cache'
+
+class UserRepository {
+    @cached<User | null>({ ttl: 60000 })
+    async findById(id: string): Promise<User | null> {
+        return await prisma.user.findUnique({ where: { id } })
+    }
+
+    async update(id: string, data: Partial<User>): Promise<User> {
+        const user = await prisma.user.update({ where: { id }, data })
+        cacheOf(this, this.findById).delete(id)
+        return user
+    }
+}
+
+const repo = new UserRepository()
+
+await repo.findById('user-123') // Hits the database
+await repo.update('user-123', { name: 'Ada' })
+await repo.findById('user-123') // Hits the database again (entry was invalidated)
+```
+
 ## With Hooks for Query Monitoring
 
 ```typescript
@@ -82,5 +109,5 @@ class UserRepository {
 ## Key Considerations
 
 - **TTL**: Short TTLs (30s-2min) for frequently changing data
-- **Invalidation**: Clear cache after writes to the same data
+- **Invalidation**: Call `cacheOf(this, this.method).delete(...args)` after writes to the same data
 - **Key Generation**: The decorator uses `JSON.stringify(args)` for keys
