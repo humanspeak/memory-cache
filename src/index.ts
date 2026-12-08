@@ -1,9 +1,11 @@
-export { CacheConfigError, MemoryCache, cached } from './cache.js'
+export { CacheConfigError, MemoryCache, cacheOf, cached } from './cache.js'
 export type {
     CacheHooks,
     CacheOptions,
     CacheStats,
     CachedDecoratorOptions,
+    CachedMethodHandle,
+    CachedScope,
     OnDeleteContext,
     OnEvictContext,
     OnExpireContext,
