@@ -129,7 +129,6 @@ describe('MemoryCache Core', () => {
         })
 
         it('should handle function values', () => {
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
             const fnCache = new MemoryCache<Function>()
             const fn = () => 'hello'
             fnCache.set('fn', fn)
@@ -220,14 +219,12 @@ describe('MemoryCache Core', () => {
         })
 
         it('should return true for cached undefined values', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const anyCache = new MemoryCache<any>()
             anyCache.set('undefined', undefined)
             expect(anyCache.has('undefined')).toBe(true)
         })
 
         it('should return true for cached null values', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const anyCache = new MemoryCache<any>()
             anyCache.set('null', null)
             expect(anyCache.has('null')).toBe(true)

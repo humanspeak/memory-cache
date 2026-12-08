@@ -34,7 +34,6 @@ describe('MemoryCache Edge Cases', () => {
     // ==========================================
     describe('Null and undefined values', () => {
         it('should handle null and undefined values', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const anyCache = new MemoryCache<any>()
             anyCache.set('null', null)
             anyCache.set('undefined', undefined)
@@ -44,7 +43,6 @@ describe('MemoryCache Edge Cases', () => {
         })
 
         it('should distinguish cached undefined from cache miss', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const anyCache = new MemoryCache<any>()
 
             anyCache.set('undefined', undefined)
@@ -53,7 +51,6 @@ describe('MemoryCache Edge Cases', () => {
         })
 
         it('should distinguish cached null from cache miss', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const anyCache = new MemoryCache<any>()
 
             anyCache.set('null', null)
