@@ -19,6 +19,12 @@
 > branch, commit, or edit the batch `README.md`. The scope checks in "Done
 > criteria" are re-anchored from `origin/main` to your uncommitted working
 > tree, because the branch already carries unrelated commits.
+>
+> **Revision 2026-12-08 (guard final)**: the done criterion
+> `grep -rn "eslint-disable" src/` returns no matches was wrong about the
+> baseline. Six such comments already exist in `src/cache.core.test.ts` and
+> `src/cache.edge-cases.test.ts`, both out of scope. The criterion now
+> checks that this change adds none.
 
 ## Status
 
@@ -732,7 +738,7 @@ Machine-checkable. ALL must hold:
 - [ ] `trunk check` exits 0
 - [ ] `grep -n "cacheOf" src/index.ts` returns a match
 - [ ] `grep -n "CachedMethodHandle\|CachedScope" src/index.ts` returns both names
-- [ ] `grep -rn "eslint-disable" src/` returns no matches
+- [ ] The change adds no `eslint-disable` comment: `git diff 46a7288 HEAD -- src | grep -c "^+.*eslint-disable"` prints `0`
 - [ ] `grep -n "should share cache across instances'" src/cache.decorator.test.ts` returns no matches (the old title is gone)
 - [ ] `git status --short` lists only the in-scope source and test files
 - [ ] `git diff HEAD -- package.json` is empty

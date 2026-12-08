@@ -19,6 +19,14 @@
 > branch, commit, or edit the batch `README.md`. The scope checks in "Done
 > criteria" are re-anchored from `origin/main` to your uncommitted working
 > tree, because the branch already carries unrelated commits.
+>
+> **Revision 2026-12-08 (guard final)**: the commands table omitted two
+> prerequisites for a fresh checkout. `pnpm --filter docs check` and the docs
+> build both need the root library built first (`pnpm build`), and the build
+> needs the git-ignored `docs/src/lib/github-stats.json`, which
+> `docs/scripts/fetch-github-stats.ts` creates over the network. The executor
+> stopped at this, as the STOP conditions require; the reviewer ran both
+> gates in a checkout that had the prerequisites.
 
 ## Status
 
