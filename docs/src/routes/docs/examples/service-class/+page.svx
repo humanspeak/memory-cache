@@ -73,6 +73,8 @@ class ProductService {
     async updateProduct(id: string, patch: Partial<Omit<Product, 'id'>>): Promise<Product> {
         const product = await this.db.products.update({ where: { id }, data: patch })
         cacheOf(this, this.getProduct).delete(id)
+        // The category or sort order may have changed, so drop every list
+        cacheOf(this, this.getProductsByCategory).clear()
         cacheOf(this, this.searchProducts).clear()
         return product
     }

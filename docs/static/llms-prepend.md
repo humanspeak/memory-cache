@@ -43,7 +43,7 @@ class UserService {
         return fetch(`/api/users/${id}`).then((res) => res.json())
     }
 
-    async updateUser(id: string, patch: Partial<User>) {
+    async updateUser(id: string, patch: Record<string, unknown>) {
         await fetch(`/api/users/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
         cacheOf(this, this.getUser).delete(id)
     }
