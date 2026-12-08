@@ -2,7 +2,6 @@
     "_slack_channel_comment": "#claude-reports in human-speak.slack.com via the shared webhook in common.env — same channel as the other OSS digests.",
     "ahrefs_project_id": 9271512,
     "category": "Zero-dependency in-memory cache for TypeScript/JavaScript — TTL expiration, LRU eviction, wildcard pattern deletion, and a @cached method-memoization decorator",
-
     "competitors": [
         {
             "npm": "node-cache",
@@ -20,20 +19,17 @@
             "note": "Multi-backend key-value store (memory + Redis/SQLite/etc.); broader scope, but overlaps on 'simple cache' searches"
         }
     ],
-
     "github_handle": "jaysin586",
     "non_goals": [
         "A distributed / multi-process cache (Redis-style) — this is in-process memory only",
         "Persistence across restarts — it's ephemeral by design",
         "A pluggable multi-backend store layer (that's keyv's niche)"
     ],
-
     "project": "@humanspeak/memory-cache",
     "repo_triage": {
         "enabled": true,
         "_comment": "Public repo — GITHUB_TOKEN raises rate limits; public-read fallback works without it. Surfaces open PRs/issues NOT opened by github_handle, and threads awaiting your reply since the previous last_run."
     },
-
     "self_features": [
         "Zero runtime dependencies; works in Node and the browser, TypeScript-first",
         "TTL expiration per entry",
@@ -42,18 +38,81 @@
         "@cached decorator for method-level memoization",
         "Aimed at API-response caching, session storage, and hot-path memoization"
     ],
-
     "self_npm": "@humanspeak/memory-cache",
     "self_repo": "humanspeak/memory-cache",
-
     "seo": {
         "enabled": true,
         "docs_domain": "memory.svelte.page",
         "gsc_dir": ".competitive-intel/gsc",
         "gsc_staleness_days": 14,
-        "_comment": "1 keyword in Ahrefs rank tracker (project 9271512) — early. Target terms: 'in-memory cache typescript', 'node ttl cache', 'lru cache decorator', 'javascript cache library', 'memoize decorator typescript'. Not a Svelte package despite the svelte.page docs host. No /compare pages yet."
+        "_comment": "1 keyword in Ahrefs rank tracker (project 9271512) — early. Target terms: 'in-memory cache typescript', 'node ttl cache', 'lru cache decorator', 'javascript cache library', 'memoize decorator typescript'. Not a Svelte package despite the svelte.page docs host. No /compare pages yet.",
+        "tracked_keywords": [
+            {
+                "keyword": "in memory cache",
+                "volume": 200,
+                "kd": 5,
+                "position": null,
+                "url": null,
+                "location": "United States",
+                "language": "en"
+            },
+            {
+                "keyword": "memory cache",
+                "volume": 150,
+                "kd": 6,
+                "position": null,
+                "url": null,
+                "location": "United States",
+                "language": "en"
+            },
+            {
+                "keyword": "in-memory caching",
+                "volume": 100,
+                "kd": 7,
+                "position": null,
+                "url": null,
+                "location": "United States",
+                "language": "en"
+            },
+            {
+                "keyword": "what is in-memory cache",
+                "volume": 100,
+                "kd": 4,
+                "position": null,
+                "url": null,
+                "location": "United States",
+                "language": "en"
+            },
+            {
+                "keyword": "in memory caching",
+                "volume": 70,
+                "kd": 7,
+                "position": null,
+                "url": null,
+                "location": "United States",
+                "language": "en"
+            },
+            {
+                "keyword": "memory caching",
+                "volume": 60,
+                "kd": 6,
+                "position": null,
+                "url": null,
+                "location": "United States",
+                "language": "en"
+            },
+            {
+                "keyword": "svelte memory cache",
+                "volume": 10,
+                "kd": 2,
+                "position": 11,
+                "url": "https://memory.svelte.page/",
+                "location": "United States",
+                "language": "en"
+            }
+        ],
+        "_tracked_keywords_comment": "Exported from Ahrefs Rank Tracker project 9271512 on 2026-09-03 before cancelling the subscription. volume/kd/position are a point-in-time snapshot — kd especially is not reproducible from free sources. This is the curated target list; GSC now supplies ongoing position/impression movement."
     },
-
     "slack_channel": "C0BP5BF1UTX",
     "watchlist": [
         {

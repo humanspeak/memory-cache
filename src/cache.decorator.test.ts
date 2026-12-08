@@ -233,11 +233,36 @@ describe('cached decorator', () => {
         })
 
         describe('Multiple instances', () => {
-            it('should share cache across instances', () => {
+            it('should keep a separate cache per instance by default', () => {
                 class TestClass {
                     static callCount = 0
 
+                    constructor(private readonly tenant: string) {}
+
                     @cached<string>()
+                    getValue(id: string): string {
+                        TestClass.callCount++
+                        return `${this.tenant}:${id}`
+                    }
+                }
+
+                const instance1 = new TestClass('a')
+                const instance2 = new TestClass('b')
+
+                TestClass.callCount = 0
+
+                expect(instance1.getValue('123')).toBe('a:123')
+                expect(instance2.getValue('123')).toBe('b:123')
+
+                // Each instance computes its own value
+                expect(TestClass.callCount).toBe(2)
+            })
+
+            it('should share cache across instances with scope: class', () => {
+                class TestClass {
+                    static callCount = 0
+
+                    @cached<string>({ scope: 'class' })
                     getValue(id: string): string {
                         TestClass.callCount++
                         return `value-${id}`

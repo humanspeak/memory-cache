@@ -90,6 +90,16 @@ await service.getUser('123')
 await service.getUser('123')
 ```
 
+Each instance keeps its own cache. Cached results can be invalidated with `cacheOf`:
+
+```typescript
+import { cacheOf } from '@humanspeak/memory-cache'
+
+cacheOf(service, service.getUser).delete('123')
+```
+
+See the [@cached decorator reference](/docs/api/cached-decorator) for scope options and the full invalidation API.
+
 ### Using getOrSet()
 
 The `getOrSet()` method combines lookup and population in a single call — ideal for async caching patterns:
@@ -142,3 +152,4 @@ JavaScript heap size.
 - Learn about the [MemoryCache API](/docs/api/memory-cache)
 - Explore the [@cached decorator](/docs/api/cached-decorator)
 - See [usage examples](/docs/examples)
+- Upgrading from v1? Read [Migrating to v2](/docs/migrating-to-v2)

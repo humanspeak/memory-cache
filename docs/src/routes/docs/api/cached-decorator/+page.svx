@@ -1,6 +1,6 @@
 ---
 title: "@cached Decorator"
-description: API reference for the @cached decorator with sync and async method caching, TTL, LRU eviction, custom key generators, and hashed key support.
+description: API reference for the @cached decorator with sync and async method caching, TTL, LRU eviction, custom key generators, hashed keys, per-instance scope, and invalidation with cacheOf.
 ---
 
 <script>
@@ -8,7 +8,7 @@ description: API reference for the @cached decorator with sync and async method 
   const seo = getSeoContext()
   if (seo) {
       seo.title = '@cached Decorator - Memory Cache'
-      seo.description = 'API reference for the @cached decorator with sync and async method caching, TTL, LRU eviction, custom key generators, and hashed key support.'
+      seo.description = 'API reference for the @cached decorator with sync and async method caching, TTL, LRU eviction, custom key generators, hashed keys, per-instance scope, and invalidation with cacheOf.'
       seo.ogTitle = '@cached Decorator'
       seo.ogTagline = 'Automatic method-level caching with a simple decorator.'
       seo.ogFeatures = ['Method Caching', 'Async Single-Flight', 'TTL Support', 'Hashed Keys']
@@ -46,6 +46,8 @@ The decorator accepts the same options as `MemoryCache`, plus decorator-specific
 | `hooks` | `CacheHooks<T>` | `{}` | Lifecycle hooks inherited from `MemoryCache` |
 | `keyGenerator` | `(args: any[]) => string` | — | Custom function to generate cache keys from method arguments |
 | `hashKeys` | `boolean` | `false` | Use FNV-1a hashing on serialized arguments for shorter, fixed-length keys |
+| `scope` | `'instance' \| 'class'` | `'instance'` | `'instance'` keeps one cache per instance. `'class'` shares one cache (v1 behaviour). |
+| `name` | `string` | the method name | The name `cacheOf(instance, name)` looks the method up by. |
 
 > When both `keyGenerator` and `hashKeys` are set, `keyGenerator` takes precedence.
 
@@ -267,6 +269,131 @@ class DataService {
 
 Hashed keys use FNV-1a 32-bit hashing internally — a fast, pure-JS hash that works in both browser and Node environments. Note that 32-bit hashes have a theoretical collision risk with very large key sets (~77K+ unique argument combinations). For most caching use cases this is not a concern, but if you need guaranteed uniqueness with a very large number of distinct keys, use `keyGenerator` instead.
 
+## Cache Scope
+
+By default, each instance has its own cache for every `@cached` method. The cache belongs to the object the method is called on: it is created on first use and released when the object is garbage-collected.
+
+```typescript
+class UserService {
+    @cached<User>()
+    async getUser(id: string): Promise<User> {
+        return await database.findUser(id)
+    }
+}
+
+const service1 = new UserService()
+const service2 = new UserService()
+
+await service1.getUser('123') // Executes the method
+await service2.getUser('123') // Executes the method again (separate cache)
+await service1.getUser('123') // Returns service1's cached result
+```
+
+### Sharing One Cache with `scope: 'class'`
+
+Set `scope: 'class'` to share one cache across every instance of the class, as in v1:
+
+```typescript
+class CurrencyService {
+    @cached<number>({ scope: 'class', ttl: 60_000 })
+    async getRate(from: string, to: string): Promise<number> {
+        return await ratesApi.lookup(from, to)
+    }
+}
+
+await new CurrencyService().getRate('USD', 'EUR') // Executes the method
+await new CurrencyService().getRate('USD', 'EUR') // Returns the shared cached result
+```
+
+Choose `'class'` for stateless methods called from short-lived instances, such as a service constructed per request, where hits across instances matter.
+
+### Scope Rules
+
+- **Capacity is per instance**: under `'instance'` scope, `maxSize`, `maxWeight`, and `ttl` apply to each instance's cache separately. `maxSize: 100` means 100 entries per instance.
+- **Static methods**: for a `static` method, the "instance" is the class itself, so a subclass calling an inherited static method gets its own cache.
+- **Unbound calls**: if a method is called without an object `this` (for example `const f = svc.getUser; f('1')`), it uses one shared fallback cache instead of throwing.
+- **Hooks are shared**: hooks passed to `@cached` are shared by all instances' caches. Hook contexts do not identify the instance.
+- **Keys are unchanged**: cache keys are `methodName:` followed by the argument key, for example `getUser:["123"]`.
+
+## Invalidating Cached Results
+
+Use `cacheOf` to remove cached results when a write changes what a cached method would return:
+
+```typescript
+import { cached, cacheOf } from '@humanspeak/memory-cache'
+
+class UserService {
+    @cached<User>({ ttl: 60_000 })
+    async getUser(id: string): Promise<User> {
+        return await database.findUser(id)
+    }
+
+    async updateUser(id: string, patch: Partial<User>): Promise<void> {
+        await database.updateUser(id, patch)
+        cacheOf(this, this.getUser).delete(id)
+    }
+
+    async deleteUser(id: string): Promise<void> {
+        await database.deleteUser(id)
+        cacheOf(this, this.getUser).delete(id)
+    }
+}
+```
+
+`cacheOf(instance, instance.method)` returns a handle for that method's cache on that instance. Pass the same arguments the method takes; they go through the same `keyGenerator` / `hashKeys` / `JSON.stringify` path as the decorator, so you never build key strings yourself.
+
+| Member | Behaviour |
+|--------|-----------|
+| `delete(...args)` | Removes the cached result for those arguments and discards any in-flight call for them. Returns `true` if either existed. |
+| `has(...args)` | `true` if a live cached result exists for those arguments. |
+| `clear()` | Removes every cached result of that method for that instance. |
+| `key(...args)` | The cache key string used for those arguments. |
+| `cache` | The underlying `MemoryCache`, for statistics, iteration, or prefix deletion. |
+
+`cacheOf` throws a `TypeError` if the function is not a `@cached` method or the name is unknown.
+
+### Lookup by Name
+
+You can also look a method up by name. The name defaults to the method name; set the `name` option to choose a different one. In this form the arguments are untyped:
+
+```typescript
+class UserService {
+    @cached<User>({ name: 'user' })
+    async getUser(id: string): Promise<User> {
+        return await database.findUser(id)
+    }
+
+    @cached<string[]>()
+    getPermissions(userId: string): string[] {
+        return computePermissions(userId)
+    }
+
+    async refresh(id: string): Promise<void> {
+        cacheOf<User>(this, 'user').delete(id)
+        cacheOf<string[]>(this, 'getPermissions').delete(id)
+    }
+}
+```
+
+The by-name form finds inherited methods and static methods. Two `@cached` methods on one class with the same `name` throw `CacheConfigError` when the class is defined.
+
+### Reaching the Underlying Cache
+
+The handle's `cache` property is the method's `MemoryCache` for that instance, so statistics, iteration, and prefix deletion are available:
+
+```typescript
+const service = new UserService()
+
+const stats = cacheOf(service, service.getUser).cache.getStats()
+console.log(stats.hits, stats.misses)
+```
+
+### In-Flight Calls
+
+If `delete` or `clear` runs while an async call is still pending, that call still resolves for its callers but its result is not cached. This keeps an invalidation from being undone by a read that started earlier.
+
+Prefer `handle.delete(...args)` over `handle.cache.delete(key)`: the latter removes the entry but does **not** discard a pending call. `handle.delete(...args)` is the supported way to invalidate.
+
 ## Important Notes
 
 ### Argument Serialization
@@ -294,20 +421,6 @@ service.process({ id: '123' })  // Cached
 // Different cache key
 service.process({ id: '456' })
 ```
-
-### Shared Cache Across Instances
-
-All instances of a class share the same cache for a given decorated method. The cache is created once per `@cached()` declaration, so calls with the same arguments return cached results regardless of which instance makes the call:
-
-```typescript
-const service1 = new UserService()
-const service2 = new UserService()
-
-await service1.getUser('123')  // Executes the method
-await service2.getUser('123')  // Returns cached result (shared cache)
-```
-
-This provides cross-instance deduplication — if multiple instances call the same method with the same arguments, the underlying function only executes once. Note that cache keys are based solely on arguments, with no per-instance discrimination.
 
 ### TypeScript Decorators
 

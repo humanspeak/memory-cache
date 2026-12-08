@@ -24,7 +24,7 @@ A complete example of using the `@cached` decorator with a service class.
 ## Full Example
 
 ```typescript
-import { cached } from '@humanspeak/memory-cache'
+import { cached, cacheOf } from '@humanspeak/memory-cache'
 
 interface Product {
     id: string
@@ -63,9 +63,20 @@ class ProductService {
         })
     }
 
-    // No caching for write operations
+    // No caching for write operations; they invalidate the cached results they change
     async createProduct(data: Omit<Product, 'id'>): Promise<Product> {
-        return await this.db.products.create({ data })
+        const product = await this.db.products.create({ data })
+        cacheOf(this, this.getProductsByCategory).delete(data.category)
+        return product
+    }
+
+    async updateProduct(id: string, patch: Partial<Omit<Product, 'id'>>): Promise<Product> {
+        const product = await this.db.products.update({ where: { id }, data: patch })
+        cacheOf(this, this.getProduct).delete(id)
+        // The category or sort order may have changed, so drop every list
+        cacheOf(this, this.getProductsByCategory).clear()
+        cacheOf(this, this.searchProducts).clear()
+        return product
     }
 }
 
@@ -123,4 +134,5 @@ class ProductService {
 - **TTL by Method**: Different methods may need different TTLs
 - **Max Size**: Limit based on expected unique argument combinations
 - **Write Operations**: Don't cache write operations
-- **Cache Invalidation**: Consider how updates affect cached data
+- **Cache Invalidation**: Invalidate affected entries from write methods with `cacheOf`
+- **Scope**: Each service instance has its own cache; use `scope: 'class'` to share one across instances

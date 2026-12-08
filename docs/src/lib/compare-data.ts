@@ -21,7 +21,7 @@ const shared = {
         'TypeScript-first with fully typed generics (MemoryCache<T>)',
         'TTL expiration and true LRU eviction in one cache — expired entries are pruned before any valid key is evicted',
         'Wildcard + prefix bulk invalidation (deleteByMagicString, deleteByPrefix)',
-        '@cached decorator for method-level memoization — async-aware with in-flight de-duplication',
+        '@cached decorator for method-level memoization — async-aware, per-instance caches, and targeted invalidation with cacheOf',
         'getOrSet() async fetch helper that de-duplicates concurrent lookups for the same key',
         'Lifecycle hooks (onHit, onMiss, onSet, onDelete, onExpire, onEvict) plus built-in getStats()',
         'Synchronous reads and writes — no await on the hot path'

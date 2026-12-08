@@ -152,6 +152,15 @@ export type CacheOptions<T = unknown> = {
  *   **Collision risk:** A 32-bit hash has ~50 % collision probability around
  *   ~77 k unique keys (birthday bound). For high-cardinality caches, prefer a
  *   custom `keyGenerator` or leave `hashKeys` disabled to avoid collisions.
+ * @property {CachedScope} [scope='instance'] - Where the method's cache lives.
+ *   `'instance'` keeps one cache per `this` value (per instance, or per class
+ *   constructor for static methods), released when that object is garbage
+ *   collected. `'class'` keeps one cache shared by every caller, which was the
+ *   v1 behaviour. Under `'instance'`, `maxSize`, `maxWeight`, and `ttl` apply
+ *   to each instance's cache separately.
+ * @property {string} [name] - The name {@link cacheOf} looks the method up by
+ *   when called with a string. Defaults to the decorated method's name. Must be
+ *   unique among `@cached` methods on the same class.
  *
  * @example
  * ```typescript
@@ -162,12 +171,18 @@ export type CacheOptions<T = unknown> = {
  * // Hashed keys for large argument objects
  * @cached<string>({ hashKeys: true, ttl: 30_000 })
  * process(data: LargeObject): string { ... }
+ *
+ * // One cache shared by every instance (v1 behaviour)
+ * @cached<Config>({ scope: 'class', ttl: 60_000 })
+ * loadConfig(env: string): Config { ... }
  * ```
  */
 export type CachedDecoratorOptions<T = unknown> = CacheOptions<T> & {
     // trunk-ignore(eslint/@typescript-eslint/no-explicit-any)
     keyGenerator?: (_args: any[]) => string
     hashKeys?: boolean
+    scope?: CachedScope
+    name?: string
 }
 
 /**
@@ -1044,9 +1059,214 @@ function fnv1aHash(str: string): string {
 }
 
 /**
+ * Where a `@cached` method keeps its cache.
+ *
+ * - `'instance'` (the default): one cache per `this` value. Instance methods
+ *   get one cache per object; static methods get one cache per class
+ *   constructor, so a subclass calling an inherited static has its own.
+ * - `'class'`: one cache shared by every caller of the method (v1 behaviour).
+ *
+ * @example
+ * ```typescript
+ * @cached<Config>({ scope: 'class' })
+ * loadConfig(env: string): Config { ... }
+ * ```
+ */
+export type CachedScope = 'instance' | 'class'
+
+/**
+ * Per-owner runtime state behind one decorated method: the cache itself, the
+ * pending async calls by key, and the keys whose cached value came from an
+ * async call (so hits are returned wrapped in a promise).
+ *
+ * @template V - The cached value type.
+ */
+type CachedState<V> = {
+    cache: MemoryCache<V>
+    inFlight: Map<string, Promise<V>>
+    asyncKeys: Set<string>
+}
+
+/** Links a decorated method to its state lookup and key builder. */
+type CachedBinding = {
+    // trunk-ignore(eslint/@typescript-eslint/no-explicit-any)
+    stateFor: (_owner: unknown) => CachedState<any>
+    // trunk-ignore(eslint/@typescript-eslint/no-explicit-any)
+    keyFor: (_args: any[]) => string
+}
+
+// trunk-ignore(eslint/@typescript-eslint/no-explicit-any)
+type AnyMethod = (..._args: any[]) => any
+
+/**
+ * Handle returned by {@link cacheOf} for one `@cached` method on one owner.
+ * Every method takes the decorated method's own arguments and turns them into
+ * the cache key the decorator uses.
+ *
+ * @template T - The cached value type (the awaited return type of the method).
+ * @template A - The method's parameter tuple.
+ * @property {MemoryCache<T>} cache - The underlying {@link MemoryCache} for
+ *   that instance, or the shared one under `scope: 'class'`. Deleting through
+ *   it directly does not discard an in-flight call; prefer `delete`/`clear`.
+ * @property {function} key - Returns the cache key string the decorator uses
+ *   for the given arguments.
+ * @property {function} has - Returns `true` if a live entry exists for the
+ *   given arguments. Does not call the method.
+ * @property {function} delete - Removes the entry for the given arguments and
+ *   discards any in-flight call for them, so its result is not written to the
+ *   cache. Returns `true` if either an entry or an in-flight call existed.
+ * @property {function} clear - Removes every entry and discards every
+ *   in-flight call in that instance's cache of this method.
+ *
+ * @example
+ * ```typescript
+ * const handle = cacheOf(service, service.getUser)
+ * handle.has('42')    // true after service.getUser('42')
+ * handle.delete('42') // true; next call recomputes
+ * ```
+ */
+// trunk-ignore(eslint/@typescript-eslint/no-explicit-any)
+export type CachedMethodHandle<T, A extends unknown[] = any[]> = {
+    readonly cache: MemoryCache<T>
+    key: (..._args: A) => string
+    has: (..._args: A) => boolean
+    delete: (..._args: A) => boolean
+    clear: () => void
+}
+
+/** Decorated wrapper function → its binding, for `cacheOf(obj, obj.method)`. */
+const bindingsByMethod = new WeakMap<object, CachedBinding>()
+/** Decoration target (prototype or constructor) → bindings by resolved name. */
+const bindingsByName = new WeakMap<object, Map<string, CachedBinding>>()
+
+/**
+ * Reports whether a value can be used as a `WeakMap` key, i.e. whether it is a
+ * non-null object or a function. Used to decide whether a call's `this` can
+ * own per-instance state and to bound the prototype walk.
+ *
+ * @param {unknown} value - The value to test.
+ * @returns {boolean} `true` for non-null objects and functions.
+ */
+const isWeakKey = (value: unknown): value is object =>
+    (typeof value === 'object' && value !== null) || typeof value === 'function'
+
+/**
+ * Finds the binding registered under `name` by walking from `owner` up its
+ * prototype chain. Instance methods are registered on the class prototype,
+ * static methods on the constructor, so this finds both, as well as methods
+ * inherited from a superclass.
+ *
+ * @param {unknown} owner - The instance or class to start the search from.
+ * @param {string} name - The resolved `@cached` name (method name or `name`
+ *   option).
+ * @returns {CachedBinding | undefined} The nearest matching binding, or
+ *   `undefined` if none is registered on the chain.
+ */
+const findBindingByName = (owner: unknown, name: string): CachedBinding | undefined => {
+    let current: unknown = owner
+    while (isWeakKey(current)) {
+        const binding = bindingsByName.get(current)?.get(name)
+        if (binding) return binding
+        current = Object.getPrototypeOf(current)
+    }
+    return undefined
+}
+
+/** Call signatures of {@link cacheOf}: typed by method reference, or by name. */
+type CacheOf = {
+    <F extends AnyMethod>(
+        _instance: object,
+        _method: F
+    ): CachedMethodHandle<Awaited<ReturnType<F>>, Parameters<F>>
+    <T = unknown>(_instance: object, _name: string): CachedMethodHandle<T>
+}
+
+/**
+ * Returns a handle to the cache a `@cached` method keeps for `instance`, so
+ * other code (typically a write method) can inspect or invalidate entries by
+ * the method's own arguments.
+ *
+ * Pass the method itself (`cacheOf(this, this.getUser)`) to get handle
+ * arguments typed from the method's parameters, or pass a string to look the
+ * method up by its name (or its `name` option), walking the prototype chain so
+ * instance, static, and inherited methods are found. For static methods pass
+ * the class as `instance`.
+ *
+ * Under the default `'instance'` scope the handle addresses only that
+ * instance's cache (creating it if the method has not been called yet); under
+ * `scope: 'class'` it addresses the one shared cache.
+ *
+ * @param {object} instance - The object whose cache to address: the instance
+ *   for instance methods, the class constructor for static methods.
+ * @param {function | string} method - The decorated method, or its resolved
+ *   `@cached` name.
+ * @returns {CachedMethodHandle} A handle with `cache`, `key`, `has`, `delete`,
+ *   and `clear`.
+ * @throws {TypeError} If `method` is a function that is not a `@cached`
+ *   method, or a name with no `@cached` method registered on the prototype
+ *   chain of `instance`.
+ *
+ * @example
+ * ```typescript
+ * class UserService {
+ *     @cached<User>({ ttl: 60_000 })
+ *     async getUser(id: string): Promise<User> {
+ *         return await db.users.find(id)
+ *     }
+ *
+ *     async changeUser(id: string, patch: Partial<User>): Promise<void> {
+ *         await db.users.update(id, patch)
+ *         cacheOf(this, this.getUser).delete(id)
+ *     }
+ * }
+ *
+ * // By name, e.g. from outside the class
+ * cacheOf<User>(service, 'getUser').clear()
+ * ```
+ */
+export const cacheOf: CacheOf = (instance: object, method: AnyMethod | string) => {
+    const binding =
+        typeof method === 'string'
+            ? findBindingByName(instance, method)
+            : bindingsByMethod.get(method)
+    if (!binding) {
+        throw new TypeError(
+            typeof method === 'string'
+                ? `cacheOf: no @cached method named "${method}" on this object`
+                : 'cacheOf: the given function is not a @cached method'
+        )
+    }
+    const state = binding.stateFor(instance)
+    return {
+        cache: state.cache,
+        key: (...args: unknown[]) => binding.keyFor(args),
+        has: (...args: unknown[]) => state.cache.has(binding.keyFor(args)),
+        delete: (...args: unknown[]) => {
+            const key = binding.keyFor(args)
+            const pending = state.inFlight.delete(key)
+            const removed = state.cache.delete(key)
+            return removed || pending
+        },
+        clear: () => {
+            state.inFlight.clear()
+            state.cache.clear()
+            state.asyncKeys.clear()
+        }
+    }
+}
+
+/**
  * Cache decorator factory for method-level caching.
  * Provides a way to cache method results based on their arguments.
- * Each decorated method receives its own isolated {@link MemoryCache} instance.
+ * Each decorated method keeps one {@link MemoryCache} per instance by default
+ * (per class constructor for static methods), and one cache shared by every
+ * instance under `scope: 'class'`. Use {@link cacheOf} to reach that cache for
+ * invalidation.
+ *
+ * Async results are single-flighted per cache: concurrent calls with the same
+ * arguments share one pending promise. If {@link cacheOf}`().delete()` or
+ * `clear()` discards a pending call, it still resolves for its callers but its
+ * result is not written to the cache.
  *
  * @template T - The return type of the decorated method.
  * @param {CachedDecoratorOptions<T>} options - Configuration options for the
@@ -1055,8 +1275,16 @@ function fnv1aHash(str: string): string {
  *   keys from method arguments. Takes precedence over `hashKeys`.
  * @param {boolean} [options.hashKeys] - When `true`, uses FNV-1a hashing on
  *   serialised arguments for shorter, fixed-length cache keys.
+ * @param {CachedScope} [options.scope='instance'] - `'instance'` keeps one
+ *   cache per `this` value; `'class'` shares one cache across all callers.
+ *   Calls without an object `this` (unbound calls) use the shared cache.
+ * @param {string} [options.name] - Name {@link cacheOf} finds the method by.
+ *   Defaults to the method name.
  * @returns {MethodDecorator} A legacy method decorator (`target, propertyKey,
  *   descriptor`) that wraps the original method with cache-lookup logic.
+ * @throws {CacheConfigError} When the factory runs, if the cache options are
+ *   invalid (e.g. `maxSize: -1`); and when the class is defined, if two
+ *   `@cached` methods on the same class resolve to the same `name`.
  *
  * @example
  * ```typescript
@@ -1076,42 +1304,95 @@ function fnv1aHash(str: string): string {
  *     process(data: LargeObject): string {
  *         return expensiveComputation(data);
  *     }
+ *
+ *     @cached<Settings>({ scope: 'class' })
+ *     getSettings(): Settings {
+ *         return loadSettings();
+ *     }
  * }
  * ```
  */
 export function cached<T>(options: CachedDecoratorOptions<T> = {}) {
-    const { keyGenerator, hashKeys, ...cacheOptions } = options
-    const inFlight = new Map<string, Promise<Awaited<T>>>()
-    const asyncKeys = new Set<string>()
+    const { keyGenerator, hashKeys, scope = 'instance', name, ...cacheOptions } = options
     const userHooks = cacheOptions.hooks as CacheHooks<Awaited<T>> | undefined
-    const cache = new MemoryCache<Awaited<T>>({
-        ...(cacheOptions as CacheOptions<Awaited<T>>),
-        hooks: {
-            ...userHooks,
-            onEvict: (ctx) => {
-                asyncKeys.delete(ctx.key)
-                inFlight.delete(ctx.key)
-                userHooks?.onEvict?.(ctx)
-            },
-            onExpire: (ctx) => {
-                asyncKeys.delete(ctx.key)
-                inFlight.delete(ctx.key)
-                userHooks?.onExpire?.(ctx)
-            },
-            onDelete: (ctx) => {
-                asyncKeys.delete(ctx.key)
-                inFlight.delete(ctx.key)
-                userHooks?.onDelete?.(ctx)
-            }
+
+    /**
+     * Builds a fresh cache, in-flight map, and async-key set. The cache's
+     * evict/expire/delete hooks drop the key from the other two before
+     * forwarding to the user's hooks.
+     *
+     * @returns {CachedState<Awaited<T>>} New, empty state.
+     * @throws {CacheConfigError} If the cache options are invalid.
+     */
+    const createState = (): CachedState<Awaited<T>> => {
+        const inFlight = new Map<string, Promise<Awaited<T>>>()
+        const asyncKeys = new Set<string>()
+        const forget = (key: string) => {
+            asyncKeys.delete(key)
+            inFlight.delete(key)
         }
-    })
+        const cache = new MemoryCache<Awaited<T>>({
+            ...(cacheOptions as CacheOptions<Awaited<T>>),
+            hooks: {
+                ...userHooks,
+                onEvict: (ctx) => {
+                    forget(ctx.key)
+                    userHooks?.onEvict?.(ctx)
+                },
+                onExpire: (ctx) => {
+                    forget(ctx.key)
+                    userHooks?.onExpire?.(ctx)
+                },
+                onDelete: (ctx) => {
+                    forget(ctx.key)
+                    userHooks?.onDelete?.(ctx)
+                }
+            }
+        })
+        return { cache, inFlight, asyncKeys }
+    }
+
+    // Created eagerly so invalid options still throw at decoration time. It
+    // is the only state under `scope: 'class'`, and the fallback when a
+    // method is called without an object `this`.
+    const sharedState = createState()
+    const instanceStates = new WeakMap<object, CachedState<Awaited<T>>>()
+
+    /**
+     * Returns the state a call on `owner` should use: the shared state under
+     * `scope: 'class'` or when `owner` is not an object/function, otherwise
+     * the owner's own state, created on first use.
+     *
+     * @param {unknown} owner - The call's `this` value (or `cacheOf`'s
+     *   `instance`).
+     * @returns {CachedState<Awaited<T>>} The state for that owner.
+     */
+    const stateFor = (owner: unknown): CachedState<Awaited<T>> => {
+        if (scope === 'class' || !isWeakKey(owner)) return sharedState
+        let state = instanceStates.get(owner)
+        if (!state) {
+            state = createState()
+            instanceStates.set(owner, state)
+        }
+        return state
+    }
 
     // trunk-ignore(eslint/@typescript-eslint/no-explicit-any)
     return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
         const originalMethod = descriptor.value
 
+        /**
+         * Builds the cache key for a call: `<propertyKey>:<argKey>`, where
+         * `argKey` comes from `keyGenerator`, the FNV-1a hash of the
+         * serialised arguments, or the serialised arguments themselves.
+         *
+         * @param {any[]} args - The call's arguments.
+         * @returns {string} The cache key.
+         * @throws {Error} Whatever `keyGenerator` or `JSON.stringify` throws
+         *   (e.g. for circular arguments).
+         */
         // trunk-ignore(eslint/@typescript-eslint/no-explicit-any)
-        descriptor.value = function (...args: any[]) {
+        const keyFor = (args: any[]): string => {
             let argKey: string
             if (keyGenerator) {
                 argKey = keyGenerator(args)
@@ -1120,17 +1401,23 @@ export function cached<T>(options: CachedDecoratorOptions<T> = {}) {
             } else {
                 argKey = JSON.stringify(args)
             }
-            const key = `${propertyKey}:${argKey}`
+            return `${propertyKey}:${argKey}`
+        }
 
-            const cached = cache['read'](key, 'get', true)
-            if (cached.found) {
-                if (asyncKeys.has(key)) {
-                    return Promise.resolve(cached.value)
+        // trunk-ignore(eslint/@typescript-eslint/no-explicit-any)
+        const wrapper = function (this: unknown, ...args: any[]) {
+            const key = keyFor(args)
+            const state = stateFor(this)
+
+            const hit = state.cache['read'](key, 'get', true)
+            if (hit.found) {
+                if (state.asyncKeys.has(key)) {
+                    return Promise.resolve(hit.value)
                 }
-                return cached.value
+                return hit.value
             }
 
-            const existing = inFlight.get(key)
+            const existing = state.inFlight.get(key)
             if (existing) {
                 return existing
             }
@@ -1138,24 +1425,46 @@ export function cached<T>(options: CachedDecoratorOptions<T> = {}) {
             const result = originalMethod.apply(this, args)
 
             if (isPromiseLike(result)) {
-                const promise = Promise.resolve(result)
+                const promise: Promise<Awaited<T>> = Promise.resolve(result as Awaited<T>)
                     .then((value) => {
-                        asyncKeys.add(key)
-                        cache.set(key, value)
+                        // Only the call still registered as in flight may
+                        // write. cacheOf().delete()/clear() unregisters it.
+                        if (state.inFlight.get(key) === promise) {
+                            state.asyncKeys.add(key)
+                            state.cache.set(key, value)
+                        }
                         return value
                     })
                     .finally(() => {
-                        inFlight.delete(key)
+                        if (state.inFlight.get(key) === promise) {
+                            state.inFlight.delete(key)
+                        }
                     })
 
-                inFlight.set(key, promise)
+                state.inFlight.set(key, promise)
                 return promise
             }
 
-            cache.set(key, result)
+            state.cache.set(key, result)
             return result
         }
 
+        const binding: CachedBinding = { stateFor, keyFor }
+        const bindingName = name ?? propertyKey
+        let names = bindingsByName.get(target)
+        if (!names) {
+            names = new Map()
+            bindingsByName.set(target, names)
+        }
+        if (names.has(bindingName)) {
+            throw new CacheConfigError(
+                `@cached name "${bindingName}" is already used on this class`
+            )
+        }
+        names.set(bindingName, binding)
+        bindingsByMethod.set(wrapper, binding)
+
+        descriptor.value = wrapper
         return descriptor
     }
 }

@@ -150,7 +150,7 @@
     }
 
     const stats: StatItem[] = $derived([
-        { k: 'exports', v: '3', n: 'MemoryCache · cached · types', ac: true },
+        { k: 'exports', v: '4', n: 'MemoryCache · cached · cacheOf · types', ac: true },
         { k: 'policies', v: '2', n: 'TTL · LRU eviction' },
         { k: 'hooks', v: '6', n: 'hit · miss · set · evict · expire · delete', ac: true },
         {

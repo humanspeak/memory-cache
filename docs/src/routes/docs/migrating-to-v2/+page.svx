@@ -1,0 +1,103 @@
+---
+title: "Migrating to v2"
+description: Upgrade from v1 to v2 with per-instance @cached caches, the scope option for keeping v1 sharing, per-instance capacity, and invalidation with cacheOf.
+---
+
+<script>
+  import { getSeoContext } from '@humanspeak/docs-kit'
+  const seo = getSeoContext()
+  if (seo) {
+      seo.title = 'Migrating to v2 - Memory Cache'
+      seo.description = 'Upgrade from v1 to v2 with per-instance @cached caches, the scope option for keeping v1 sharing, per-instance capacity, and invalidation with cacheOf.'
+      seo.ogTitle = 'Migrating to v2'
+      seo.ogTagline = 'One breaking change, one new way to invalidate.'
+      seo.ogFeatures = ['Per-Instance Caches', 'scope: class', 'cacheOf Invalidation', 'One Breaking Change']
+      seo.ogSlug = 'migrating-to-v2'
+  }
+</script>
+
+# Migrating to v2
+
+Version 2 changes one default: each instance of a class now has its own cache for every `@cached` method, where v1 shared one cache across all instances. If you need the old behaviour for a method, add `scope: 'class'`. Version 2 also adds `cacheOf`, which removes cached method results when a write makes them stale.
+
+## What Changed
+
+In v1, all instances of a class shared one cache per `@cached` method. In v2, each instance has its own cache by default.
+
+```typescript
+class UserService {
+    @cached<User>()
+    async getUser(id: string): Promise<User> {
+        return await database.findUser(id)
+    }
+}
+
+const service1 = new UserService()
+const service2 = new UserService()
+
+await service1.getUser('123') // v1 and v2: executes the method
+
+// v1: returns the result cached by service1 (shared cache)
+// v2: executes the method again (service2 has its own cache)
+await service2.getUser('123')
+```
+
+## Who Is Affected
+
+You are affected if your code creates more than one instance of a class with `@cached` methods **and** relies on a result cached by one instance being returned to another. The typical case is a service constructed per request.
+
+A single long-lived instance, such as a singleton service, behaves exactly as before.
+
+## Keeping v1 Behaviour
+
+To keep v1 behaviour for a method, add `scope: 'class'`:
+
+```typescript
+class UserService {
+    @cached<User>({ scope: 'class' })
+    async getUser(id: string): Promise<User> {
+        return await database.findUser(id)
+    }
+}
+```
+
+## Capacity Is Per Instance
+
+Capacity is now per instance: `maxSize: 100` means 100 entries per instance, not 100 in total.
+
+## What Did Not Change
+
+- `MemoryCache` behaves as in v1
+- Cache key formats are unchanged
+- Hooks behave as in v1
+- `keyGenerator` and `hashKeys` behave as in v1
+- Async single-flight behaves as in v1
+- TTL behaves as in v1
+- No `tsconfig` change is needed
+
+## New: Invalidation with cacheOf
+
+`cacheOf` returns a handle for a cached method on an instance, so a write method can remove the results it makes stale:
+
+```typescript
+import { cached, cacheOf } from '@humanspeak/memory-cache'
+
+class UserService {
+    @cached<User>({ ttl: 60_000 })
+    async getUser(id: string): Promise<User> {
+        return await database.findUser(id)
+    }
+
+    async updateUser(id: string, patch: Partial<User>): Promise<void> {
+        await database.updateUser(id, patch)
+        cacheOf(this, this.getUser).delete(id)
+    }
+
+    async deleteUser(id: string): Promise<void> {
+        await database.deleteUser(id)
+        cacheOf(this, this.getUser).delete(id)
+    }
+}
+```
+
+See the [@cached Decorator](/docs/api/cached-decorator) reference for the full handle API, lookup by name, and scope rules.
