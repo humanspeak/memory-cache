@@ -1,35 +1,68 @@
 {
-    "compare_validation": {},
+    "closed_gaps": [
+        {
+            "announced": true,
+            "closed": "2026-09-02",
+            "gap": "Memory-weighted eviction: lru-cache v11.5.2 ships maxSize + sizeCalculation; our maxSize bounds entry count only.",
+            "how": "v1.2.0 (2026-08-27) added maxWeight + sizeCalculation, bounding aggregate user-defined cost independently of maxSize.",
+            "id": "memory-weighted-eviction",
+            "opened": "2026-08-23",
+            "resolution": "shipped"
+        }
+    ],
+    "compare_validation": {
+        "keyv": {
+            "page": "/compare/vs-keyv",
+            "result": "stale - Built-In Statistics them:false wrong (keyv stats:true); Zero Dependencies note outdated -> HUM-29",
+            "tier": "manual tier-2 (version bump 5.6.0 -> 6.1.0)",
+            "validated": "2026-10-10",
+            "validated_against_version": "6.1.0"
+        },
+        "lru-cache": {
+            "page": "/compare/vs-lru-cache",
+            "result": "consistent - bug-fix release, no them: claim affected",
+            "tier": "manual tier-2 (version bump 11.5.3 -> 11.5.4)",
+            "validated": "2026-12-02",
+            "validated_against_version": "11.5.4"
+        },
+        "node-cache": {
+            "page": "/compare/vs-node-cache",
+            "result": "consistent",
+            "tier": "manual tier-1 (compare_data_paths not configured)",
+            "validated": "2026-09-30",
+            "validated_against_version": "5.1.2"
+        }
+    },
     "competitors": [
         {
-            "archived": false,
-            "error": null,
-            "last_release": "2019-12-08",
-            "latest_version": "5.1.2",
             "npm": "node-cache",
             "repo": "node-cache/node-cache",
+            "latest_version": "5.1.2",
+            "last_release": "2019-12-08",
+            "weekly_downloads": 6177398,
             "stars": 2372,
-            "weekly_downloads": 5298803
+            "archived": false,
+            "error": null
         },
         {
-            "archived": false,
-            "error": null,
-            "last_release": null,
-            "latest_version": "11.5.2",
             "npm": "lru-cache",
             "repo": "isaacs/node-lru-cache",
-            "stars": 5910,
-            "weekly_downloads": 557156119
+            "latest_version": "11.5.4",
+            "last_release": "2026-11-29",
+            "weekly_downloads": 820095352,
+            "stars": 5922,
+            "archived": false,
+            "error": null
         },
         {
-            "archived": false,
-            "error": null,
-            "last_release": "2026-08-03",
-            "latest_version": "5.6.0",
             "npm": "keyv",
             "repo": "jaredwray/keyv",
-            "stars": 3187,
-            "weekly_downloads": 163264038
+            "latest_version": "6.1.0",
+            "last_release": "2026-10-06",
+            "weekly_downloads": 228800029,
+            "stars": 3218,
+            "archived": false,
+            "error": null
         }
     ],
     "dismissed_as_non_goals": [
@@ -37,58 +70,53 @@
         "node-cache event API — covered by our lifecycle hooks",
         "keyv v6 stats/telemetry overhaul — covered by our introspection + metrics (v1.0.2)"
     ],
-    "fetched_at": "2026-08-27T10:30:18Z",
-    "last_run": "2026-08-27",
+    "fetched_at": "2026-12-05T06:00:40Z",
+    "last_run": "2026-12-05",
     "notes": {
-        "discovery": "@isaacs/ttlcache v2.1.5 (~14.8M weekly DL) still NOT added to config — standing recommendation to promote to tracked competitor. 2026-08-27 discovery pass found no new entrants (fast-ttl-cache negligible).",
-        "keyv": "npm stable 5.6.0 unchanged; GitHub v6.0.0-rc.1 (2026-08-03) still in RC — watch for the 6.0.0 stable promotion on npm.",
-        "node-cache": "Dormant since 2019-12-08 but still ~5.3M weekly downloads.",
-        "quiet_run": "2026-08-27: zero version bumps across all tracked packages; download drift 1-2.4% w/w, all sub-threshold."
+        "compare_pages": "2026-12-05: no version bumps, no tier-2 recheck; vs-keyv stats claim still them:false on origin/main (HUM-29).",
+        "data_quality_downloads": "2026-12-05: self 54,295 -> 56,547 (+4%); rivals +7% to +8% post-Thanksgiving, all under swing bar.",
+        "data_quality_search": "Ahrefs retired 2026-09; tracked-keyword positions now from GSC (gsc_trends.py). rank_tracker block dropped 2026-09-26.",
+        "delivery": "2026-12-05: posted to Slack via webhook (HTTP 200, 4949 chars). Single delivery. Copy at reports/2026-12-05.md.",
+        "discovery": "2026-12-05: npm keyword search found no new entrant (only established LRU libs). @type-cacheable/core 35.5k -> 43.7k/wk (+23%, HUM-33 noted); @stacksjs/ts-cache 34.7k/wk flat, 0.1.10 on 12-03 (HUM-31).",
+        "keyv": "6.1.0 (2026-10-06): first stable v6 on npm latest (no 6.0.0); v5 maintenance. Single dep hookified; namespaceSeparator '::'; throwOnErrors removed; default memory store still unbounded Map. No new gap (adapters/encryption/persistence are non-goals).",
+        "lru-cache": "11.5.4 (2026-11-29): correctness release - iteration visits each entry once, set() same-value recalculates size, fetch abort/late-rejection fixes, ttlAutopurge timer cap, backgroundFetchSize validation. No new API, no gap. Commit log has 'changelog 11.6' - watch for 11.6 feature release (not shipped as of 2026-12-05).",
+        "node-cache": "Dormant since 2019-12-08 but still multi-million weekly downloads.",
+        "quiet_run": "2026-12-05: no competitor/watchlist version changes (first quiet run after lru-cache 11.5.4).",
+        "self_features_wording": "2026-09-30: config.self_features \"TTL expiration per entry\" is inaccurate - entries expire individually but TTL is per instance. Flagged in HUM-57.",
+        "paperclip_rebuild": "2026-10-24: Paperclip instance rebuilt; old tickets HUM-56/57/107/131/159 no longer exist. All five refiled 2026-10-25 as HUM-29..33 after re-verification.",
+        "sitemap": "2026-12-05: 26 URLs, 14 with impressions, 0 not_in_sitemap (snapshot 2026-11-28, outcome ok); without = /examples/*, /docs/examples/*, /compare/vs-keyv.",
+        "branch": "2026-12-05: working copy on seo/typescript-node-homepage, 6 ahead / 12 behind origin/main (unchanged); origin/main last commit 2026-10-27.",
+        "issue_196": "2026-11-14: #196, #164, #163 open, 0 comments. GitHub issues are the tracker; #164 overlaps HUM-32.",
+        "quick-lru": "8.0.0 (2026-11-14): Node 22, oldest-first iteration, TypeError on invalid maxSize/maxAge, onEviction after removal; adds getOrInsert/getOrInsertComputed (TC39 upsert naming). Not a gap - getOrSet covers it."
     },
     "open_gaps": [
-        {
-            "first_seen": "2026-08-23",
-            "gap": "Memory-weighted eviction: lru-cache v11.5.2 ships maxSize + sizeCalculation; our maxSize bounds entry count only.",
-            "id": "memory-weighted-eviction",
-            "source": "lru-cache 11.5.2 type definitions, verified 2026-08-23",
-            "why_it_matters": "For API-response caching (a stated use case), a bounded entry count does not bound actual memory when value sizes vary.",
-            "worth_doing": "Yes — in scope (in-process, ephemeral); no non-goal conflict."
-        },
         {
             "first_seen": "2026-08-23",
             "gap": "Stale-while-revalidate: lru-cache exposes allowStale / noDeleteOnStaleGet; we expire hard.",
             "id": "stale-while-revalidate",
             "source": "lru-cache 11.5.2 type definitions, verified 2026-08-23",
             "why_it_matters": "Natural extension of existing getOrSet single-flight; turns a TTL expiry from a latency spike into one background refresh.",
-            "worth_doing": "Yes — in scope."
+            "worth_doing": "Yes - in scope. Open since 2026-08-23; no new evidence as of 2026-12-05; not ticketed."
+        },
+        {
+            "first_seen": "2026-09-30",
+            "gap": "Per-entry TTL overrides: node-cache, lru-cache and keyv all accept a TTL per set(); our TTL is per cache instance.",
+            "id": "per-entry-ttl",
+            "source": "src/cache.ts set(key, value) signature + docs/src/lib/compare-data.ts limitations, verified 2026-09-30",
+            "why_it_matters": "API-response caching often needs per-response lifetimes; currently a \"no\" row on all three vs pages. Was masked by config.self_features wording \"TTL expiration per entry\".",
+            "worth_doing": "Decision needed - ticketed HUM-32 (ship or declare non-goal)."
         }
     ],
     "project": "@humanspeak/memory-cache",
-    "rank_tracker": {
-        "date": "2026-08-27",
-        "date_compared": "2026-08-20",
-        "project_id": 9271512,
-        "rows": [
-            {
-                "kd": 2,
-                "keyword": "svelte memory cache",
-                "position": 10,
-                "position_diff": 1,
-                "position_prev": 9,
-                "url": "https://memory.svelte.page/",
-                "volume": 0
-            }
-        ],
-        "summary": {
-            "avg_position": 10.0,
-            "declined": 1,
-            "improved": 0,
-            "ranked": 1,
-            "top10": 1,
-            "top100": 1,
-            "top3": 0,
-            "tracked": 1
-        }
+    "queryhippo": {
+        "property_id": "24ec9f94-049c-41ff-adba-cca59db3ff25",
+        "last_evidence_id": "0c10b80c-789d-431b-89c6-9c4d20749201",
+        "tracked_trends_evidence_id": "63a26d7d-c6f5-4566-92e6-62d0a2bf5c79",
+        "opportunities_evidence_id": "666935d6-104a-4a14-ae8e-4b09239417d8",
+        "data_as_of": "2026-12-02",
+        "last_status": "ok_with_warnings (insufficient_volume, low_volume); 28d 1->0 clicks, 164->264 impr (+61%), pos 30.5->27.0; /compare 43 impr pos 16.3; homepage 89->152 impr pos 21.2->30.1; no change markers",
+        "page_opportunities_evidence_id": "ed7d9de8-5f5e-4706-990c-418c85a467ab",
+        "page_one_evidence_id": "2223dde8-16c1-44fe-8f0d-028c59a40c14"
     },
     "repo_triage": {
         "awaiting_your_reply": 0,
@@ -98,52 +126,66 @@
         },
         "new_external_issues": 0,
         "new_external_prs": 0,
-        "since": "2026-08-23"
+        "since": "2026-12-02"
     },
     "run_type": "delta",
     "self": {
-        "archived": false,
-        "error": null,
-        "last_release": "2026-06-25",
-        "latest_version": "1.1.2",
         "npm": "@humanspeak/memory-cache",
         "repo": "humanspeak/memory-cache",
+        "latest_version": "1.2.0",
+        "last_release": "2026-08-27",
+        "weekly_downloads": 56547,
         "stars": 2,
-        "weekly_downloads": 26816
+        "archived": false,
+        "error": null
     },
     "seo": {
-        "ahrefs_enrichment": "unavailable (headless run — MCP absent); volume/KD pending an interactive pass",
-        "export_date": "2026-08-22",
-        "note": "export_date unchanged from 2026-08-23 run — no new GSC data this cycle.",
+        "actioned": [
+            "2026-09-26: 'expand site beyond 3 pages' — GSC now sees 8 pages incl. /compare/vs-node-cache",
+            "2026-09-30: 'rewrite homepage title/meta' - live ('In-Memory Cache for TypeScript & Node', shipped with #181); homepage pos 25.8->18.2 (28d)",
+            "2026-09-30: 'add compare pages vs-lru-cache / vs-keyv' - both live; not yet in GSC",
+            "2026-10-06: vs-node-cache earned first search click (28d: 42 impr, 1 click, pos 5.45)",
+            "2026-10-10: tracked 'svelte memory cache' reached page 1 (14.6 -> 8.5, 28d)",
+            "2026-10-14: site 28d avg position 28.4 -> 11.1; /docs/api/memory-cache 15.4 -> 4.0; vs-keyv first in GSC (7 impr, pos 6.7)",
+            "2026-10-19: homepage 28d pos 20.6 -> 14.5 with first 2 clicks; 'svelte memory cache' 14.8 -> 8.0; site 3 clicks (was 0)",
+            "2026-11-14: vs-lru-cache earned first GSC impression (pos 9) - HUM-103 closed",
+            "2026-12-02: /compare hub first in GSC (28d: 38 impr, pos 15.5)"
+        ],
+        "export_date": "2026-10-19",
         "recommendations_open": [
-            "build concept hub page for definitional cluster (what is in-memory cache / in-memory caching)",
-            "rewrite homepage title/meta to lead with 'in-memory cache for TypeScript & Node'",
-            "expand site beyond 3 pages — no landing surface for most of the query set",
-            "add 6 GSC-demand keywords to Ahrefs rank tracker",
-            "blog: what is an in-memory cache",
+            "build concept hub page for definitional cluster (what is in-memory cache / in-memory caching) - ticket HUM-30",
             "blog: TTL vs LRU eviction strategy",
             "blog: memoizing class methods with @cached",
-            "blog: migrating off node-cache in 2026"
+            "blog: migrating off node-cache in 2026",
+            "add 'cacheable memory' to config.seo.tracked_keywords (42 GSC impressions, untracked)",
+            "add docs/src/lib/compare-data.ts to config compare_data_paths"
         ],
         "striking_distance": [
             {
-                "impressions": 23.0,
-                "position": 17.13,
-                "query": "svelte memory cache"
+                "query": "svelte memory cache",
+                "impressions": 44.0,
+                "position": 14.48
             }
         ],
+        "trends_latest_date": "2026-12-02",
         "underperforming_pages": [
             {
-                "ctr": 0.16,
-                "impressions": 1261.0,
                 "page": "https://memory.svelte.page/",
-                "position": 27.73
+                "impressions": 1489.0,
+                "position": 26.34,
+                "ctr": 0.27
+            },
+            {
+                "page": "https://memory.svelte.page/docs/api/memory-cache",
+                "impressions": 110.0,
+                "position": 28.22,
+                "ctr": 0.0
             }
         ],
         "zero_click": [
             {
-                "impressions": 127.0,
-                "position": 45.98,
+                "impressions": 148.0,
+                "position": 46.18,
                 "query": "memory cache"
             },
             {
@@ -157,8 +199,8 @@
                 "query": "in memory caching"
             },
             {
-                "impressions": 58.0,
-                "position": 36.76,
+                "impressions": 74.0,
+                "position": 38.19,
                 "query": "memory caching"
             },
             {
@@ -167,32 +209,61 @@
                 "query": "what is in-memory cache"
             },
             {
-                "impressions": 31.0,
-                "position": 37.68,
+                "impressions": 45.0,
+                "position": 40.58,
                 "query": "cacheable memory"
             },
             {
-                "impressions": 26.0,
-                "position": 33.5,
-                "query": "in memory cache"
+                "impressions": 44.0,
+                "position": 14.48,
+                "query": "svelte memory cache"
             },
             {
-                "impressions": 23.0,
-                "position": 17.13,
-                "query": "svelte memory cache"
+                "impressions": 31.0,
+                "position": 34.87,
+                "query": "in memory cache"
             }
         ]
     },
+    "tickets": {
+        "last_checked": "2026-12-05",
+        "known": {
+            "vs-keyv-stats-claim": {
+                "identifier": "HUM-29",
+                "status": "todo"
+            },
+            "concept-hub-in-memory-cache": {
+                "identifier": "HUM-30",
+                "status": "todo"
+            },
+            "watchlist-stacksjs-ts-cache": {
+                "identifier": "HUM-31",
+                "status": "todo"
+            },
+            "gap-per-entry-ttl": {
+                "identifier": "HUM-32",
+                "status": "todo"
+            },
+            "watchlist-type-cacheable-core": {
+                "identifier": "HUM-33",
+                "status": "todo"
+            },
+            "vs-lru-cache-no-impressions": {
+                "identifier": "HUM-103",
+                "status": "done"
+            }
+        }
+    },
     "watchlist": [
         {
-            "archived": false,
-            "error": null,
-            "last_release": "2025-10-10",
-            "latest_version": "7.3.0",
             "npm": "quick-lru",
             "repo": "sindresorhus/quick-lru",
-            "stars": 766,
-            "weekly_downloads": 45656273
+            "latest_version": "8.0.0",
+            "last_release": "2026-11-14",
+            "weekly_downloads": 62475208,
+            "stars": 777,
+            "archived": false,
+            "error": null
         }
     ]
 }
