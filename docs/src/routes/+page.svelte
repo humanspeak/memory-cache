@@ -252,7 +252,7 @@
                     <div class="cta-row">
                         <a class="pri" href="/docs/getting-started">get started ↗</a>
                         <a href="/docs/api/memory-cache">api reference</a>
-                        <a href="/examples">examples</a>
+                        <a href="/examples">live cache examples</a>
                         <MotionButton
                             class="inst"
                             type="button"
@@ -496,7 +496,7 @@
                         </p>
                         <div class="ai-cell-foot">~54.5 kB · open ↗</div>
                     </a>
-                    <a class="ai-cell" href="/docs" target="_blank" rel="noopener">
+                    <a class="ai-cell" href="/docs/getting-started" target="_blank" rel="noopener">
                         <div class="ai-cell-k">03 · per-page mirrors</div>
                         <h3>
                             <code>/docs/&lt;slug&gt;.md</code>

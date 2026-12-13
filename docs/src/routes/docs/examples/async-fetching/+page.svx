@@ -113,3 +113,11 @@ const config = await cache.getOrSet('config', () => {
 - **Single-flight** - Concurrent requests for the same key share one fetch
 - **Uses instance TTL** - Cached values expire based on cache configuration
 - **Supports sync fetchers** - Function can return `T` or `Promise<T>`
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — `getOrSet()`, `ttl`, and lifecycle hook semantics
+- [Async Decorator](/docs/examples/async-decorator) — single-flight caching on class methods with `@cached`
+- [API Response Caching](/docs/examples/api-caching) — combining weighted limits and monitoring hooks
+- Interactive demo: [Basic Cache](/examples/basic-cache)
+- Compare: [Memory Cache vs Keyv](/compare/vs-keyv) and [vs lru-cache](/compare/vs-lru-cache)

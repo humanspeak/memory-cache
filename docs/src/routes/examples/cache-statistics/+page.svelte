@@ -8,6 +8,7 @@
         type ExampleSection
     } from '@humanspeak/docs-kit'
     import Activity from '@lucide/svelte/icons/activity'
+    import BookOpen from '@lucide/svelte/icons/book-open'
     import Gauge from '@lucide/svelte/icons/gauge'
     import ListRestart from '@lucide/svelte/icons/list-restart'
     import Zap from '@lucide/svelte/icons/zap'
@@ -98,6 +99,22 @@
             <span>
                 <code>reset</code> clears the counters and creates a fresh cache
                 with <code>maxSize: 5</code> and a <code>30s</code> TTL.
+            </span>
+        </li>
+        <li>
+            <BookOpen />
+            <span>
+                Read the <a
+                    href="/docs/examples/monitoring"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >Monitoring with Hooks guide</a
+                >
+                and
+                <a
+                    href="/docs/api/memory-cache"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >MemoryCache API hooks reference</a
+                >.
             </span>
         </li>
     </ul>

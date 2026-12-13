@@ -31,7 +31,7 @@
                 class="inline-flex items-center justify-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:border-brand-500/50 hover:text-foreground"
             >
                 <Grid2x2 size={12} />
-                Examples
+                All cache examples
             </a>
             {#if title}
                 <span class="text-muted-foreground">/</span>

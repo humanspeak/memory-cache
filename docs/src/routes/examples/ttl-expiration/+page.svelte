@@ -7,6 +7,7 @@
         getSeoContext,
         type ExampleSection
     } from '@humanspeak/docs-kit'
+    import BookOpen from '@lucide/svelte/icons/book-open'
     import Clock from '@lucide/svelte/icons/clock'
     import Hourglass from '@lucide/svelte/icons/hourglass'
     import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
@@ -97,6 +98,22 @@
             <span>
                 Changing <code>ttl</code> creates a fresh cache so countdowns,
                 expiration counts, and seed data stay aligned.
+            </span>
+        </li>
+        <li>
+            <BookOpen />
+            <span>
+                See <a
+                    href="/docs/api/memory-cache"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >MemoryCache API</a
+                >
+                for <code>ttl</code> and <code>prune()</code>, or the
+                <a
+                    href="/docs/examples/sessions"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >Session Storage guide</a
+                >.
             </span>
         </li>
     </ul>

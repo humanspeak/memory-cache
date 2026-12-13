@@ -7,6 +7,7 @@
         getSeoContext,
         type ExampleSection
     } from '@humanspeak/docs-kit'
+    import BookOpen from '@lucide/svelte/icons/book-open'
     import Gauge from '@lucide/svelte/icons/gauge'
     import Layers from '@lucide/svelte/icons/layers'
     import Lightbulb from '@lucide/svelte/icons/lightbulb'
@@ -96,6 +97,22 @@
             <span>
                 Select an 8 KiB record at the default limit and add it to watch one insertion evict
                 multiple older records until the aggregate fits.
+            </span>
+        </li>
+        <li>
+            <BookOpen />
+            <span>
+                Read about <code>maxWeight</code> in the <a
+                    href="/docs/api/memory-cache"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >MemoryCache API</a
+                >
+                and the
+                <a
+                    href="/docs/examples/api-caching"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >API Response Caching guide</a
+                >.
             </span>
         </li>
     </ul>

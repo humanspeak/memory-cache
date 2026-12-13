@@ -144,3 +144,10 @@ function checkRateLimit(clientId: string, limit: number): boolean {
 - **TTL**: Determines the rate limit window
 - **Client ID**: Use a reliable identifier (API key, IP, user ID)
 - **Distributed Systems**: This pattern is per-instance; use Redis for distributed rate limiting
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — `ttl`, `maxSize`, and `onExpire` hooks
+- [Session Storage](/docs/examples/sessions) and [Monitoring with Hooks](/docs/examples/monitoring)
+- Interactive demo: [TTL Expiration](/examples/ttl-expiration)
+- Compare: [Memory Cache vs Keyv](/compare/vs-keyv) — when to stay in-process vs move to Redis

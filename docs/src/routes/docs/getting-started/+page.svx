@@ -151,5 +151,6 @@ JavaScript heap size.
 
 - Learn about the [MemoryCache API](/docs/api/memory-cache)
 - Explore the [@cached decorator](/docs/api/cached-decorator)
-- See [usage examples](/docs/examples)
+- See [usage examples](/docs/examples) or try the [live cache demos](/examples)
+- Compare with [lru-cache](/compare/vs-lru-cache), [node-cache](/compare/vs-node-cache), and [Keyv](/compare/vs-keyv)
 - Upgrading from v1? Read [Migrating to v2](/docs/migrating-to-v2)

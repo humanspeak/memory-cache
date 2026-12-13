@@ -7,6 +7,7 @@
         getSeoContext,
         type ExampleSection
     } from '@humanspeak/docs-kit'
+    import BookOpen from '@lucide/svelte/icons/book-open'
     import Clock from '@lucide/svelte/icons/clock'
     import Lightbulb from '@lucide/svelte/icons/lightbulb'
     import MousePointer from '@lucide/svelte/icons/mouse-pointer'
@@ -104,6 +105,22 @@
             <span>
                 Changing <code>maxSize</code> resets the demo so capacity, rank, and eviction behavior
                 stay easy to compare.
+            </span>
+        </li>
+        <li>
+            <BookOpen />
+            <span>
+                Read the <a
+                    href="/docs/api/memory-cache"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >MemoryCache API reference</a
+                >
+                or see how it compares in
+                <a
+                    href="/compare/vs-lru-cache"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >Memory Cache vs lru-cache</a
+                >.
             </span>
         </li>
     </ul>

@@ -100,3 +100,11 @@ const apiCache = new MemoryCache<ApiResponse<unknown>>({
 - **Entry Count**: `maxSize` still defaults to 100, so set `maxSize: 0` for weight-only operation or configure both limits intentionally
 - **Cache Key**: Use the full URL including query parameters
 - **Error Handling**: Don't cache error responses
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — `maxWeight`, `sizeCalculation`, `ttl`, and lifecycle hooks
+- [Async Fetching](/docs/examples/async-fetching) — single-flight `getOrSet()` deduplication for concurrent requests
+- [Monitoring with Hooks](/docs/examples/monitoring) — export hit/miss metrics to DataDog or Prometheus
+- Interactive demos: [Memory-Weighted Eviction](/examples/memory-weighted-eviction) and [TTL Expiration](/examples/ttl-expiration)
+- Compare: [Memory Cache vs lru-cache](/compare/vs-lru-cache) and [all comparisons](/compare)
