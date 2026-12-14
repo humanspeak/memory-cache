@@ -117,3 +117,11 @@ class FeatureFlagService {
 - Use `getOrSet()` when the cache key is already explicit or shared outside a class method.
 - Each instance has its own cache, so results that depend on constructor state are safe to cache.
 - When a write changes what a cached method would return, invalidate it with `cacheOf` rather than caching the write operation.
+
+## See also
+
+- [@cached Decorator API](/docs/api/cached-decorator) — full options, `scope`, `hashKeys`, and `cacheOf` invalidation
+- [Async Fetching](/docs/examples/async-fetching) — single-flight deduplication with `MemoryCache.getOrSet()`
+- [Service Class Pattern](/docs/examples/service-class) and [Migrating to v2](/docs/migrating-to-v2)
+- Interactive demo: [Cache Statistics](/examples/cache-statistics)
+- Compare: [Memory Cache vs node-cache](/compare/vs-node-cache) and [vs lru-cache](/compare/vs-lru-cache)

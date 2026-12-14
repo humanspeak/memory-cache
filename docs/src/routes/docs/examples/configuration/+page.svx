@@ -89,3 +89,11 @@ const configCache = new MemoryCache<Config>({
 - **TTL**: 5-10 minutes balances freshness and performance
 - **Force Refresh**: Provide a way to manually invalidate
 - **Versioning**: Include version in config for change detection
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — `delete()`, `clear()`, `ttl`, and `onSet` / `onExpire` hooks
+- [Async Fetching](/docs/examples/async-fetching) — deduplicate concurrent config refreshes with `getOrSet()`
+- [Session Storage](/docs/examples/sessions) — another TTL-driven invalidation pattern
+- Interactive demo: [TTL Expiration](/examples/ttl-expiration)
+- Compare: [Memory Cache vs node-cache](/compare/vs-node-cache)

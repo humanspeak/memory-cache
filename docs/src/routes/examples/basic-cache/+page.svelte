@@ -8,6 +8,7 @@
         type ExampleSection
     } from '@humanspeak/docs-kit'
     import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right'
+    import BookOpen from '@lucide/svelte/icons/book-open'
     import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
     import SearchX from '@lucide/svelte/icons/search-x'
     import Sparkles from '@lucide/svelte/icons/sparkles'
@@ -93,6 +94,22 @@
             <span>
                 Use <code>delete</code>, <code>clear()</code>, and <code>reset</code>
                 to compare one-key removal, an empty cache, and the seeded baseline.
+            </span>
+        </li>
+        <li>
+            <BookOpen />
+            <span>
+                Read the <a
+                    href="/docs/getting-started"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >Getting Started guide</a
+                >
+                and
+                <a
+                    href="/docs/api/memory-cache"
+                    class="underline decoration-border underline-offset-2 transition-colors hover:text-brand-600"
+                    >MemoryCache API reference</a
+                >.
             </span>
         </li>
     </ul>

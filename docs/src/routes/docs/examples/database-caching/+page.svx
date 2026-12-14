@@ -111,3 +111,11 @@ class UserRepository {
 - **TTL**: Short TTLs (30s-2min) for frequently changing data
 - **Invalidation**: Call `cacheOf(this, this.method).delete(...args)` after writes to the same data
 - **Key Generation**: The decorator uses `JSON.stringify(args)` for keys
+
+## See also
+
+- [@cached Decorator API](/docs/api/cached-decorator) — `cacheOf` invalidation, `scope`, and custom `keyGenerator`
+- [Service Class Pattern](/docs/examples/service-class) — multi-method repository caching with write invalidation
+- [Async Decorator](/docs/examples/async-decorator) and [Migrating to v2](/docs/migrating-to-v2)
+- Interactive demo: [Cache Statistics](/examples/cache-statistics)
+- Compare: [Memory Cache vs Keyv](/compare/vs-keyv) and [vs node-cache](/compare/vs-node-cache)

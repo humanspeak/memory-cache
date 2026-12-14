@@ -94,3 +94,11 @@ const computeCache = new MemoryCache<ComputeResult>({
 - **TTL**: Use `0` for deterministic computations
 - **Max Size**: Limit by memory, not time
 - **Key Design**: Include all inputs that affect the result
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — `maxSize`, `maxWeight`, and LRU eviction rules
+- [@cached Decorator API](/docs/api/cached-decorator) — memoize deterministic class methods with `hashKeys` or `keyGenerator`
+- [Monitoring with Hooks](/docs/examples/monitoring) — alert on eviction pressure and hit-rate drops
+- Interactive demo: [LRU Eviction](/examples/lru-eviction)
+- Compare: [Memory Cache vs lru-cache](/compare/vs-lru-cache)

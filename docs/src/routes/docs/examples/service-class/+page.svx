@@ -136,3 +136,11 @@ class ProductService {
 - **Write Operations**: Don't cache write operations
 - **Cache Invalidation**: Invalidate affected entries from write methods with `cacheOf`
 - **Scope**: Each service instance has its own cache; use `scope: 'class'` to share one across instances
+
+## See also
+
+- [@cached Decorator API](/docs/api/cached-decorator) — `scope`, `name`, `cacheOf`, and hooks
+- [Database Query Caching](/docs/examples/database-caching) and [Async Decorator](/docs/examples/async-decorator)
+- [Migrating to v2](/docs/migrating-to-v2) — upgrading v1 services to per-instance scope
+- Interactive demo: [LRU Eviction](/examples/lru-eviction)
+- Compare: [Memory Cache vs node-cache](/compare/vs-node-cache) and [all comparisons](/compare)

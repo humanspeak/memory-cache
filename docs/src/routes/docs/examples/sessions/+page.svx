@@ -97,3 +97,10 @@ const sessionCache = new MemoryCache<Session>({
 - **TTL**: 30-60 minutes is typical for web sessions
 - **Security**: Don't store sensitive data; use session ID as reference
 - **Max Size**: Plan for concurrent users plus some buffer
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — `ttl`, `prune()`, and `onExpire` / `onDelete` hooks
+- [Multi-Tenant Invalidation](/docs/examples/multi-tenant) and [Rate Limiting](/docs/examples/rate-limiting)
+- Interactive demo: [TTL Expiration](/examples/ttl-expiration)
+- Compare: [Memory Cache vs node-cache](/compare/vs-node-cache) and [vs Keyv](/compare/vs-keyv)

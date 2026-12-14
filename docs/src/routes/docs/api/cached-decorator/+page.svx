@@ -433,3 +433,11 @@ Make sure you have `experimentalDecorators: true` in your `tsconfig.json`:
     }
 }
 ```
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — constructor options, hooks, statistics, and wildcard invalidation
+- [Migrating to v2](/docs/migrating-to-v2) — per-instance `@cached` scope and `cacheOf` invalidation
+- Guides: [Async Decorator](/docs/examples/async-decorator), [Database Query Caching](/docs/examples/database-caching), and [Service Class Pattern](/docs/examples/service-class)
+- Interactive demos: [LRU Eviction](/examples/lru-eviction) and [Memory-Weighted Eviction](/examples/memory-weighted-eviction)
+- Comparisons: [Memory Cache vs node-cache](/compare/vs-node-cache) and [vs lru-cache](/compare/vs-lru-cache)

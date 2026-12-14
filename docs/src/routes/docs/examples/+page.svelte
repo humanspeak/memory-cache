@@ -22,7 +22,10 @@
     const breadcrumbs = getBreadcrumbContext()
     const seo = getSeoContext()
     if (breadcrumbs) {
-        breadcrumbs.breadcrumbs = [{ title: 'Docs', href: '/docs' }, { title: 'Examples' }]
+        breadcrumbs.breadcrumbs = [
+            { title: 'Docs', href: '/docs/getting-started' },
+            { title: 'Examples' }
+        ]
     }
     if (seo) {
         seo.title = 'Usage Examples | Memory Cache'

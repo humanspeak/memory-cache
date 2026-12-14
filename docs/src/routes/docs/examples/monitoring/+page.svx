@@ -236,3 +236,10 @@ setInterval(() => {
 - **Error Handling**: Hooks errors are silently caught, but avoid throwing
 - **Sampling**: For high-traffic caches, consider sampling instead of logging every event
 - **Async Operations**: Hooks are synchronous; queue async work if needed
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — `CacheHooks`, `getStats()`, and `resetStats()` reference
+- [API Response Caching](/docs/examples/api-caching) and [Rate Limiting](/docs/examples/rate-limiting) — production hook patterns
+- Interactive demo: [Cache Statistics](/examples/cache-statistics) — watch live `onHit`, `onMiss`, `onSet`, `onDelete`, and `onEvict` events
+- Compare: [Memory Cache vs lru-cache](/compare/vs-lru-cache) and [vs node-cache](/compare/vs-node-cache)

@@ -102,3 +102,10 @@ const cache = new MemoryCache<unknown>({
 - **Key Pattern**: Use consistent, hierarchical patterns
 - **Prefix vs Wildcard**: Prefix is faster; use wildcards for complex patterns
 - **Batch Size**: Large deletions may briefly block; consider chunking
+
+## See also
+
+- [MemoryCache API](/docs/api/memory-cache) — `deleteByPrefix()`, `deleteByMagicString()`, and `onDelete` hooks
+- [Session Storage](/docs/examples/sessions) and [Database Query Caching](/docs/examples/database-caching)
+- Interactive demo: [Basic Cache](/examples/basic-cache)
+- Compare: [Memory Cache vs Keyv](/compare/vs-keyv) (namespaced in-process invalidation vs multi-backend namespaces)

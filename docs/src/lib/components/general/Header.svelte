@@ -12,7 +12,7 @@
     {favicon}
     version={PKG_VERSION}
     nav={[
-        { label: 'docs', href: '/docs' },
+        { label: 'docs', href: '/docs/getting-started' },
         { label: 'examples', href: '/examples' }
     ]}
 />
