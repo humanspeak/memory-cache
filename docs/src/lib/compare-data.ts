@@ -9,6 +9,7 @@ export type { ComparisonFeature, ComparisonOurs, Competitor } from '@humanspeak/
  * /compare/<slug> page, and the JSON-LD inside them.
  */
 export const ours: ComparisonOurs = {
+    docsBaseHref: '/docs/getting-started',
     name: 'Memory Cache',
     npmPackage: '@humanspeak/memory-cache',
     slug: 'memory-cache',
