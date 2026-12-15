@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { getBreadcrumbContext, getSeoContext } from '@humanspeak/docs-kit'
     import ArrowRight from '@lucide/svelte/icons/arrow-right'
     import AtSign from '@lucide/svelte/icons/at-sign'
     import BarChart3 from '@lucide/svelte/icons/bar-chart-3'
@@ -18,20 +17,6 @@
     import Sliders from '@lucide/svelte/icons/sliders'
     import UserCheck from '@lucide/svelte/icons/user-check'
     import type { Component } from 'svelte'
-
-    const breadcrumbs = getBreadcrumbContext()
-    const seo = getSeoContext()
-    if (breadcrumbs) {
-        breadcrumbs.breadcrumbs = [
-            { title: 'Docs', href: '/docs/getting-started' },
-            { title: 'Examples' }
-        ]
-    }
-    if (seo) {
-        seo.title = 'Usage Examples | Memory Cache'
-        seo.description =
-            'Real-world usage examples for @humanspeak/memory-cache covering API caching, session storage, database queries, rate limiting, and the @cached decorator.'
-    }
 
     const examples: {
         category: string

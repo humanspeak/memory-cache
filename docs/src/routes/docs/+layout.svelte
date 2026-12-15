@@ -1,6 +1,6 @@
 <script lang="ts">
     import { page } from '$app/state'
-    import { DocsLayoutV2, PagerV2, type Breadcrumb, type PagerItem } from '@humanspeak/docs-kit'
+    import { DocsLayoutV2, PagerV2, type Breadcrumb, deriveDocsPagerItems } from '@humanspeak/docs-kit'
     import favicon from '#lib/assets/logo.svg'
     import { docsConfig } from '#lib/docs-config.js'
     import { docsSections } from '#lib/docsNav.js'
@@ -11,13 +11,7 @@
 
     const { children, data } = $props()
 
-    const docPagerItems: PagerItem[] = docsSections
-        .flatMap((section) => section.items)
-        .filter((item) => item.href.startsWith('/docs'))
-        .map((item) => ({
-            href: item.href,
-            label: item.title
-        }))
+    const docPagerItems = deriveDocsPagerItems(docsSections)
 
     const buildBreadcrumbs = (pathname: string): Breadcrumb[] => {
         const title = (page.data?.title as string | undefined) || 'Getting Started'

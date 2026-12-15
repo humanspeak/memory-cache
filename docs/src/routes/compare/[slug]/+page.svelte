@@ -32,7 +32,6 @@
     competitor={data.competitor}
     {others}
     {ours}
-    getStartedHref="/docs/getting-started"
     examplesHref={exampleCta.href}
     examplesLabel={exampleCta.label}
 />
