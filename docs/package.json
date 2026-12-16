@@ -23,7 +23,7 @@
         "generate:favicon": "node ./scripts/check-favicon.mjs --generate"
     },
     "dependencies": {
-        "@humanspeak/docs-kit": "github:humanspeak/docs-kit#2026.12.1",
+        "@humanspeak/docs-kit": "github:humanspeak/docs-kit#26c53890e79a0158644187aac4efe71c70e7c1b6",
         "@humanspeak/memory-cache": "workspace:*",
         "@humanspeak/svelte-markdown": "^1.5.4",
         "github-slugger": "^2.0.0",
