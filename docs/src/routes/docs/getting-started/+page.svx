@@ -20,6 +20,16 @@ description: Install and configure @humanspeak/memory-cache for TypeScript apps,
 
 @humanspeak/memory-cache is a lightweight, zero-dependency in-memory cache for TypeScript and JavaScript. It provides TTL expiration, true LRU (Least Recently Used) and weighted eviction, wildcard pattern deletion, and a powerful `@cached` decorator for method-level memoization.
 
+## How in-memory caching works
+
+An in-memory cache stores results inside the running JavaScript process. On a cache miss, `getOrSet` calls your loader. A second request for the same key can reuse the result until its time to live (TTL) expires or the cache evicts it to make room. A process restart clears the cache. Separate workers can each fetch the same key.
+
+For a product catalog, include the store and locale in the key. Set the TTL to the longest delay you can tolerate for a price change, bound the cache size, and invalidate the key after a write. Check the authoritative price again at checkout.
+
+### Does TTL provide stale-while-revalidate?
+
+An expired entry is a miss. The caller waits for fresh data. Stale-while-revalidate would serve the old value during a bounded grace period while one refresh runs in the background. There is no built-in grace period. Use a cache layer that supports this policy when a short delay is acceptable, and avoid serving stale permission checks.
+
 ## Installation
 
 Install the package using your preferred package manager:

@@ -483,7 +483,7 @@
                             Compact map. Project blurb, feature list, API links, examples, and
                             install commands. Drop into any agent for ground-truth lookup.
                         </p>
-                        <div class="ai-cell-foot">~3.8 kB · open ↗</div>
+                        <div class="ai-cell-foot">Open documentation index ↗</div>
                     </a>
                     <a class="ai-cell" href="/llms-full.txt" target="_blank" rel="noopener">
                         <div class="ai-cell-k">02 · full</div>
@@ -494,7 +494,7 @@
                             Full reference. Every guide, API page, example, decorator note, TTL
                             option, and LRU behavior — optimized for LLM context windows.
                         </p>
-                        <div class="ai-cell-foot">~54.5 kB · open ↗</div>
+                        <div class="ai-cell-foot">Open full documentation ↗</div>
                     </a>
                     <a class="ai-cell" href="/docs/getting-started" target="_blank" rel="noopener">
                         <div class="ai-cell-k">03 · per-page mirrors</div>
@@ -505,7 +505,7 @@
                             Every doc page mirrored as raw markdown. Append <code>.md</code> to any doc
                             URL to fetch the source an agent can quote verbatim.
                         </p>
-                        <div class="ai-cell-foot">14 docs · open ↗</div>
+                        <div class="ai-cell-foot">Open Markdown mirror ↗</div>
                     </a>
                 </div>
                 <div class="ai-prompt">
