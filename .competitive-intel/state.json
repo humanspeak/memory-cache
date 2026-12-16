@@ -39,7 +39,7 @@
             "repo": "node-cache/node-cache",
             "latest_version": "5.1.2",
             "last_release": "2019-12-08",
-            "weekly_downloads": 6479181,
+            "weekly_downloads": 6522617,
             "stars": 2372,
             "archived": false,
             "error": null
@@ -49,8 +49,8 @@
             "repo": "isaacs/node-lru-cache",
             "latest_version": "11.6.0",
             "last_release": "2026-12-10",
-            "weekly_downloads": 869234177,
-            "stars": 5924,
+            "weekly_downloads": 877258381,
+            "stars": 5925,
             "archived": false,
             "error": null
         },
@@ -59,8 +59,8 @@
             "repo": "jaredwray/keyv",
             "latest_version": "6.2.0",
             "last_release": "2026-12-06",
-            "weekly_downloads": 243281455,
-            "stars": 3220,
+            "weekly_downloads": 245970380,
+            "stars": 3219,
             "archived": false,
             "error": null
         }
@@ -70,22 +70,22 @@
         "node-cache event API — covered by our lifecycle hooks",
         "keyv v6 stats/telemetry overhaul — covered by our introspection + metrics (v1.0.2)"
     ],
-    "fetched_at": "2026-12-13T06:01:05Z",
-    "last_run": "2026-12-13",
+    "fetched_at": "2026-12-16T06:00:41Z",
+    "last_run": "2026-12-16",
     "notes": {
-        "compare_pages": "2026-12-13: no version bumps, no tier-2 recheck; vs-keyv stats them:false still on origin/main (HUM-29).",
-        "data_quality_downloads": "2026-12-13: self 65,850 -> 64,559 (-2%); rivals flat to +1%.",
+        "compare_pages": "2026-12-16: no version bumps, no tier-2 recheck; vs-keyv stats them:false still on origin/main after #199 (HUM-29).",
+        "data_quality_downloads": "2026-12-16: self 64,559 -> 60,371 (-6%); rivals flat to +1%.",
         "data_quality_search": "Ahrefs retired 2026-09; tracked-keyword positions now from GSC (gsc_trends.py). rank_tracker block dropped 2026-09-26.",
-        "delivery": "2026-12-13: posted to Slack via webhook (HTTP 200, 4006 chars). Single delivery. Copy at reports/2026-12-13.md.",
-        "discovery": "2026-12-13: npm keyword search (cache ttl lru) found no new entrant. @type-cacheable/core 49.4k -> 48.1k/wk (HUM-33); @stacksjs/ts-cache 26.7k -> 27.4k/wk (HUM-31).",
+        "delivery": "2026-12-16: posted to Slack via webhook (HTTP 200, 4584 chars). Single delivery. Copy at reports/2026-12-16.md.",
+        "discovery": "2026-12-16: npm search (cache ttl lru typescript) found no new entrant. @type-cacheable/core 48.1k -> 47.9k/wk (HUM-33); @stacksjs/ts-cache 27.4k -> 29.5k/wk, 0.1.11 on 12-09 (HUM-31).",
         "keyv": "6.2.0 (2026-12-06): opt-in clearExpiredInterval timer + store.clearExpired() for Map/BigMap, @keyv/valkey-glide adapter, adapter fixes, security dep pins. No breaking changes, stats/default store unchanged. Not a gap (lazy + prune() expiry; adapters non-goal).",
         "lru-cache": "11.6.0 (2026-12-10): staleFetchTimeout option, throws when maxEntrySize > maxSize, reverse-iteration + aborted sync fetch fixes. Strengthens stale-while-revalidate gap -> HUM-293.",
         "node-cache": "Dormant since 2019-12-08 but still multi-million weekly downloads.",
-        "quiet_run": "2026-12-13: quiet - no competitor version changes.",
+        "quiet_run": "2026-12-16: quiet - no competitor version changes.",
         "self_features_wording": "2026-09-30: config.self_features \"TTL expiration per entry\" is inaccurate - entries expire individually but TTL is per instance. Flagged in HUM-57.",
         "paperclip_rebuild": "2026-10-24: Paperclip instance rebuilt; old tickets HUM-56/57/107/131/159 no longer exist. All five refiled 2026-10-25 as HUM-29..33 after re-verification.",
-        "sitemap": "2026-12-13: 27 URLs (added /docs/migrating-to-v2 on 12-12), 13 with impressions, 0 not_in_sitemap (snapshot 2026-12-12, outcome ok).",
-        "branch": "2026-12-13: working copy on feat/cached-v2, 9 ahead / 1 behind origin/main; origin/main unchanged since #197 (12-08); npm still 1.2.0 while docs publish a v2 migration guide.",
+        "sitemap": "2026-12-16: 27 URLs, 13 with impressions, 0 not_in_sitemap (snapshot 2026-12-12, outcome ok). #198 internal links to example pages postdate data window.",
+        "branch": "2026-12-16: working copy on feat/cached-v2, 9 ahead / 3 behind origin/main; main gained #198 (12-13 redirect hops + internal linking) and #199 (12-15 docs-kit 2026.12.1); npm still 1.2.0.",
         "issue_196": "2026-11-14: #196, #164, #163 open, 0 comments. GitHub issues are the tracker; #164 overlaps HUM-32.",
         "quick-lru": "8.0.0 (2026-11-14): Node 22, oldest-first iteration, TypeError on invalid maxSize/maxAge, onEviction after removal; adds getOrInsert/getOrInsertComputed (TC39 upsert naming). Not a gap - getOrSet covers it."
     },
@@ -110,13 +110,13 @@
     "project": "@humanspeak/memory-cache",
     "queryhippo": {
         "property_id": "24ec9f94-049c-41ff-adba-cca59db3ff25",
-        "last_evidence_id": "35a2e4e6-6bfd-4eba-8e54-122e7341329b",
-        "tracked_trends_evidence_id": "abacaf09-c4e6-45cb-aabc-ac67957b0495",
-        "opportunities_evidence_id": "07f7e14d-2c45-489e-9e9f-419a64171497",
-        "data_as_of": "2026-12-10",
-        "last_status": "ok_with_warnings (insufficient_volume, low_volume); 28d 0->2 clicks, 170->468 impr (+175%), pos 32.8->29.1; homepage 90->298 impr, 2 clicks; /compare 1->60; /docs/getting-started 14->40 pos ~46; query candidates 0; page-one insufficient_data; no change markers",
-        "page_opportunities_evidence_id": "d8f5374b-1f19-4b5d-9383-c693a4d13b2b",
-        "page_one_evidence_id": "3830f8ae-0d03-4a01-8dcd-aa1082d10272"
+        "last_evidence_id": "d31616fd-bf95-4654-88f3-7c2c164b0a59",
+        "tracked_trends_evidence_id": "cd751be6-bb62-4c5c-9d8d-e289a9aeda7e",
+        "opportunities_evidence_id": "7db29195-3e5c-42cc-baa7-535a1d807710",
+        "data_as_of": "2026-12-13",
+        "last_status": "ok_with_warnings (insufficient_volume, low_volume); 28d 0->2 clicks, 168->465 impr (+177%), pos 31.1->28.9; homepage 80->303 impr, 2 clicks; /compare 9->55; /docs/getting-started 15->42 pos ~45; query candidates 0 at default, at min_impr 5: memorycache 11->17 (pos 61->27), web cache service for api responses no_longer_observed; page-one insufficient_data; no change markers",
+        "page_opportunities_evidence_id": "4b6b65dd-e469-4587-bc7f-9fb77ac6afc8",
+        "page_one_evidence_id": "93a818ce-f97d-4569-80a3-94e98162b6ef"
     },
     "repo_triage": {
         "awaiting_your_reply": 0,
@@ -126,7 +126,7 @@
         },
         "new_external_issues": 0,
         "new_external_prs": 0,
-        "since": "2026-12-10"
+        "since": "2026-12-13"
     },
     "run_type": "delta",
     "self": {
@@ -134,7 +134,7 @@
         "repo": "humanspeak/memory-cache",
         "latest_version": "1.2.0",
         "last_release": "2026-08-27",
-        "weekly_downloads": 64559,
+        "weekly_downloads": 60371,
         "stars": 2,
         "archived": false,
         "error": null
@@ -167,7 +167,7 @@
                 "position": 14.48
             }
         ],
-        "trends_latest_date": "2026-12-10",
+        "trends_latest_date": "2026-12-13",
         "underperforming_pages": [
             {
                 "page": "https://memory.svelte.page/",
@@ -226,7 +226,7 @@
         ]
     },
     "tickets": {
-        "last_checked": "2026-12-13",
+        "last_checked": "2026-12-16",
         "known": {
             "vs-keyv-stats-claim": {
                 "identifier": "HUM-29",
@@ -264,7 +264,7 @@
             "repo": "sindresorhus/quick-lru",
             "latest_version": "8.0.0",
             "last_release": "2026-11-14",
-            "weekly_downloads": 66246126,
+            "weekly_downloads": 66793201,
             "stars": 777,
             "archived": false,
             "error": null
